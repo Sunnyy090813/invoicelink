@@ -291,7 +291,7 @@ async def lifespan(_app):
 
 app = FastAPI(title="InvoiceLink", lifespan=lifespan, docs_url=None, redoc_url=None)
 app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, https_only=BASE_URL.startswith("https"))
-templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+templates = Jinja2Templates(directory=str(Path(__file__).parent))
 templates.env.filters["qty"] = lambda q: f"{q:g}"
 templates.env.globals.update(BUSINESS_NAME=BUSINESS_NAME, BUSINESS_EMAIL=BUSINESS_EMAIL, UPI_ID=UPI_ID)
 
