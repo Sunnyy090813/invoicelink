@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ inv.number }} · InvoiceLink{% endblock %}
+{% block nav %}<a href="/">All invoices</a> &nbsp; <a href="/logout">Log out</a>{% endblock %}
+{% block body %}
+<p class="small"><a href="/">← All invoices</a></p>
+<h1>{{ inv.number }} <span class="pill {{ 'overdue' if inv.overdue else inv.status }}">{{ 'overdue' if inv.overdue else inv.status }}</span></h1>
+<p class="muted small">Client link: <a href="{{ inv.public_url }}" target="_blank">{{ inv.public_url }}</a> · opened {{ inv.views }} time{{ '' if inv.views == 1 else 's' }}</p>
+{% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+{% if saved %}<div class="alert ok">Saved. Your client's link already shows the new version.</div>{% endif %}
+<form method="post" class="card">
+  <div class="grid">
+    <p><label>Client name</label><input name="client_name" value="{{ inv.client_name }}" required></p>
+    <p><label>Client email</label><input name="client_email" type="email" value="{{ inv.client_email }}"></p>
+    <p><label>Due date</label><input name="due_date" type="date" value="{{ inv.due_date }}"></p>
+    <p><label>Status</label>
+      <select name="status">{% for s in ["draft","sent","paid"] %}<option value="{{ s }}" {{ 'selected' if inv.status == s }}>{{ s }}</option>{% endfor %}</select></p>
+  </div>
+  <h2 style="margin-top:8px">Line items</h2>
+  <div style="overflow-x:auto">
+  <table id="items">
+    <thead><tr><th>Description</th><th class="num" style="width:110px">Qty</th><th class="num" style="width:150px">Unit price</th><th class="num" style="width:140px">Amount</th></tr></thead>
+    <tbody>
+    {% for it in inv["items"] %}
+    <tr><td><input name="description" value="{{ it.description }}"></td>
+        <td><input name="quantity" type="number" step="any" min="0" value="{{ it.quantity|qty }}"></td>
+        <td><input name="unit_price" type="number" step="0.01" min="0" value="{{ '%.2f'|format(it.unit_price) }}"></td>
+        <td class="num amt"></td></tr>
+    {% endfor %}
+    <tr><td><input name="description" placeholder="Add a line (optional)"></td>
+        <td><input name="quantity" type="number" step="any" min="0" value="1"></td>
+        <td><input name="unit_price" type="number" step="0.01" min="0" value="0"></td>
+        <td class="num amt"></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="grid" style="margin-top:10px">
+    <p><label>Currency</label><input name="currency" value="{{ inv.currency }}" maxlength="8"></p>
+    <p><label>Tax %</label><input name="tax_percent" id="tax" type="number" step="0.01" min="0" max="100" value="{{ inv.tax_percent }}"></p>
+    <p class="num" style="text-align:right"><span class="muted small">Total</span><br><b id="total" style="font-size:22px"></b></p>
+  </div>
+  <p><label>Notes for the client</label><textarea name="notes" rows="3">{{ inv.notes }}</textarea></p>
+  <button class="btn" type="submit">Save changes</button>
+  <a class="btn ghost" href="{{ inv.public_url }}" target="_blank">See what the client sees</a>
+</form>
+<form method="post" action="/invoices/{{ inv.id }}/delete" style="margin-top:14px" onsubmit="return document.getElementById('del-ok').checked">
+  <label style="display:inline;font-weight:400"><input type="checkbox" id="del-ok" style="width:auto"> I'm sure</label>
+  <button class="btn ghost" type="submit" style="border-color:#a11;color:#a11;margin-left:8px">Delete invoice</button>
+</form>
+<script>
+{
+  const fmt = n => n.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  function recalc() {
+    let sub = 0;
+    document.querySelectorAll('#items tbody tr').forEach(tr => {
+      const q = parseFloat(tr.querySelector('[name=quantity]').value) || 0;
+      const p = parseFloat(tr.querySelector('[name=unit_price]').value) || 0;
+      const d = tr.querySelector('[name=description]').value.trim();
+      const a = d ? q * p : 0; sub += a;
+      tr.querySelector('.amt').textContent = d ? fmt(a) : '';
+    });
+    const t = parseFloat(document.getElementById('tax').value) || 0;
+    document.getElementById('total').textContent = fmt(sub + sub * t / 100);
+  }
+  document.querySelector('form').addEventListener('input', recalc);
+  recalc();
+}
+</script>
+{% endblock %}

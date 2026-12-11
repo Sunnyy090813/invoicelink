@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ inv.number }} from {{ BUSINESS_NAME }}{% endblock %}
+{% block nav %}<button class="btn ghost noprint" onclick="window.print()">Print / Save PDF</button>{% endblock %}
+{% block body %}
+{% if owner %}<div class="alert ok noprint">You're viewing your own invoice, so this visit isn't counted. <a href="/invoices/{{ inv.id }}">Edit it</a></div>{% endif %}
+<div class="card" style="padding:28px">
+  <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap">
+    <div><h1>Invoice {{ inv.number }}</h1>
+      <p class="muted">From <b>{{ BUSINESS_NAME }}</b> · {{ BUSINESS_EMAIL }}</p></div>
+    <div style="text-align:right">
+      {% if inv.status == 'paid' %}<span class="pill paid" style="font-size:16px">PAID</span>
+      {% elif inv.overdue %}<span class="pill overdue" style="font-size:16px">OVERDUE</span>
+      {% else %}<span class="pill sent" style="font-size:16px">DUE {{ inv.due_date }}</span>{% endif %}
+    </div>
+  </div>
+  <p><span class="muted small">Billed to</span><br><b>{{ inv.client_name }}</b>{% if inv.client_email %}<br>{{ inv.client_email }}{% endif %}</p>
+  <div style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Description</th><th class="num">Qty</th><th class="num hide-xs">Unit price</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+    {% for it in inv["items"] %}
+    <tr><td>{{ it.description }}</td><td class="num">{{ it.quantity|qty }}</td>
+        <td class="num hide-xs">{{ "{:,.2f}".format(it.unit_price) }}</td>
+        <td class="num">{{ "{:,.2f}".format(it.quantity * it.unit_price) }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td colspan="2" class="num">Subtotal</td><td class="hide-xs"></td><td class="num">{{ "{:,.2f}".format(inv.subtotal) }}</td></tr>
+      {% if inv.tax_percent %}<tr><td colspan="2" class="num">Tax ({{ inv.tax_percent|qty }}%)</td><td class="hide-xs"></td><td class="num">{{ "{:,.2f}".format(inv.tax) }}</td></tr>{% endif %}
+      <tr><td colspan="2" class="num"><b>Total</b></td><td class="hide-xs"></td><td class="num"><b>{{ inv.currency }} {{ "{:,.2f}".format(inv.total) }}</b></td></tr>
+    </tfoot>
+  </table>
+  </div>
+  {% if inv.notes %}<p class="muted" style="margin-top:16px;white-space:pre-line">{{ inv.notes }}</p>{% endif %}
+  {% if inv.status != 'paid' %}
+  <div class="card noprint" style="margin-top:18px;background:var(--brand2);border:0">
+    <h2>Pay {{ inv.currency }} {{ "{:,.2f}".format(inv.total) }}</h2>
+    <p class="small">Pay by UPI to <b>{{ UPI_ID }}</b> and use <b>{{ inv.number }}</b> as the note.</p>
+    <a class="btn" href="{{ upi_link }}">Pay with a UPI app</a>
+  </div>
+  {% else %}
+  <p style="margin-top:16px"><span class="pill paid">Paid in full. Thank you!</span></p>
+  {% endif %}
+</div>
+<p class="muted small noprint" style="text-align:center;margin-top:14px">Sent with InvoiceLink</p>
+{% endblock %}

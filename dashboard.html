@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Invoices · InvoiceLink{% endblock %}
+{% block nav %}<span class="muted hide-sm">{{ BUSINESS_NAME }}</span> &nbsp; <a href="/logout">Log out</a>{% endblock %}
+{% block body %}
+<h1>Invoices</h1>
+<p class="muted">Invoices Claude creates appear here. Click one to check and edit it.</p>
+<div class="grid" style="margin:16px 0">
+  <div class="card stat"><span class="muted small">Waiting to be paid</span><b>{{ "{:,.2f}".format(stats.unpaid) }}</b></div>
+  <div class="card stat"><span class="muted small">Paid</span><b>{{ "{:,.2f}".format(stats.paid) }}</b></div>
+  <div class="card stat"><span class="muted small">Overdue</span><b>{{ stats.overdue }}</b></div>
+  <div class="card stat"><span class="muted small">Invoices</span><b>{{ stats.count }}</b></div>
+</div>
+<div class="card" style="overflow-x:auto">
+{% if rows %}
+<table>
+  <thead><tr><th>Number</th><th>Client</th><th class="num">Total</th><th>Status</th><th class="hide-sm">Due</th><th class="num hide-sm">Client views</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td><a href="/invoices/{{ r.id }}">{{ r.number }}</a></td>
+    <td>{{ r.client_name }}</td>
+    <td class="num">{{ r.currency }} {{ "{:,.2f}".format(r.total) }}</td>
+    <td>{% if r.overdue %}<span class="pill overdue">overdue</span>{% else %}<span class="pill {{ r.status }}">{{ r.status }}</span>{% endif %}</td>
+    <td class="hide-sm">{{ r.due_date }}</td>
+    <td class="num hide-sm">{{ r.views }}</td>
+    <td class="num"><a href="/i/{{ r.token }}" target="_blank">Client view</a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No invoices yet. Ask Claude: <em>"Create an invoice for Acme for 3 days of design work at ₹8,000 a day with 18% GST."</em></p>
+{% endif %}
+</div>
+<div class="card" style="margin-top:16px">
+  <h2>Connect your Claude</h2>
+  <p class="small">In Claude: <b>Customize → Connectors → Add custom connector</b>, then paste <code>{{ mcp_url }}</code></p>
+</div>
+{% endblock %}

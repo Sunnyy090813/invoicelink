@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block nav %}<a class="btn ghost" href="/login">Log in</a>{% endblock %}
+{% block body %}
+<div class="card" style="padding:32px">
+  <h1>Tell Claude what you did. Get paid.</h1>
+  <p class="muted" style="max-width:640px">InvoiceLink turns a sentence like <em>"Invoice Acme for 3 days of design at ₹8,000 a day, plus 18% GST"</em>
+  into a professional invoice with a live link for your client. Your own Claude does the writing. InvoiceLink keeps the invoice live, lets you edit it,
+  shows when the client opened it, and tracks who has paid.</p>
+  <p><a class="btn" href="/login">Open my invoices</a></p>
+</div>
+<div class="grid" style="margin-top:16px">
+  <div class="card"><h2>1. Ask Claude</h2><p class="muted small">Describe the work in plain words. Claude writes the line items, tax and notes.</p></div>
+  <div class="card"><h2>2. Check and edit</h2><p class="muted small">Every invoice lands here. Fix any number before it goes out.</p></div>
+  <div class="card"><h2>3. Share one link</h2><p class="muted small">Your client opens the link, sees the bill and pays by UPI. You see when they viewed it.</p></div>
+</div>
+<div class="card" style="margin-top:16px">
+  <h2>Connect your Claude</h2>
+  <p class="small">In Claude, open <b>Customize → Connectors</b>, choose <b>Add custom connector</b>, and paste this URL:</p>
+  <p><code>{{ mcp_url }}</code></p>
+</div>
+{% endblock %}

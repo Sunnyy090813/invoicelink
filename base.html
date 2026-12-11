@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}InvoiceLink{% endblock %}</title>
+<style>
+:root{--ink:#14161a;--muted:#5b6470;--line:#e3e6ea;--bg:#f6f7f9;--brand:#0b5d63;--brand2:#e6f2f2;--paid:#1f7a3a;--warn:#b54708}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:var(--brand)}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .in{max-width:1000px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:19px;color:var(--ink);text-decoration:none}
+.logo span{color:var(--brand)}
+main{max-width:1000px;margin:0 auto;padding:24px 20px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px}
+h1{font-size:26px;margin:0 0 6px} h2{font-size:19px;margin:0 0 12px}
+.muted{color:var(--muted)} .small{font-size:14px}
+.btn{display:inline-block;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:10px 16px;font:600 15px system-ui;cursor:pointer;text-decoration:none;min-height:42px}
+.btn.ghost{background:#fff;color:var(--brand);border:1px solid var(--brand)}
+input,select,textarea{font:16px system-ui;padding:9px 10px;border:1px solid #cfd4da;border-radius:7px;width:100%;background:#fff}
+label{font-size:14px;font-weight:600;display:block;margin:0 0 4px}
+table{width:100%;border-collapse:collapse} th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:600;background:#eef0f3;color:var(--muted)}
+.pill.sent{background:var(--brand2);color:var(--brand)} .pill.paid{background:#e3f4e8;color:var(--paid)} .pill.overdue{background:#fdecdc;color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.stat b{display:block;font-size:24px}
+.alert{padding:10px 14px;border-radius:8px;margin-bottom:14px}
+.alert.err{background:#fdecec;color:#a11} .alert.ok{background:#e3f4e8;color:var(--paid)}
+code{background:#eef0f3;padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
+@media(max-width:640px){.hide-sm{display:none}}
+@media(max-width:480px){.hide-xs{display:none} th,td{padding:8px 4px;font-size:14px}}
+@media print{header,.noprint{display:none} body{background:#fff} .card{border:0}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a class="logo" href="/">Invoice<span>Link</span></a>
+  <nav class="small">{% block nav %}{% endblock %}</nav>
+</div></header>
+<main>{% block body %}{% endblock %}</main>
+</body>
+</html>
