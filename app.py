@@ -263,7 +263,11 @@ def summary(d):
         "status": d["status"] + (" (overdue)" if d["overdue"] else ""),
         "due_date": d["due_date"],
         "client_views": d["views"],
-        "client_says_paid": d["client_says_paid"],
+        "payment": (
+            "paid (confirmed by owner" + (", client also marked it as paid)" if d.get("client_paid_at") else ")")
+            if d["status"] == "paid"
+            else ("client says they have paid; waiting for the owner to confirm" if d["client_says_paid"] else "not paid yet")
+        ),
         "client_link": d["public_url"],
         "edit_link": d["edit_url"],
     }
