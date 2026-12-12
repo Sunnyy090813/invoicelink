@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Sign up · InvoiceLink{% endblock %}
+{% block body %}
+<div class="card" style="max-width:420px;margin:30px auto">
+  <h1>Create your account</h1>
+  <p class="muted small">Free. You'll get a private link to connect your own Claude.</p>
+  {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+  <form method="post" action="/signup">
+    <p><label for="n">Your name</label><input id="n" name="name" value="{{ form.name or '' }}" required></p>
+    <p><label for="b">Business name (shown on invoices)</label><input id="b" name="business_name" value="{{ form.business_name or '' }}" required></p>
+    <p><label for="e">Email</label><input id="e" name="email" type="email" autocomplete="email" value="{{ form.email or '' }}" required></p>
+    <p><label for="p">Password (8+ characters)</label><input id="p" name="password" type="password" minlength="8" autocomplete="new-password" required></p>
+    <button class="btn" type="submit" style="width:100%">Create account</button>
+  </form>
+  <p class="small muted" style="margin-top:14px">Already have an account? <a href="/login">Log in</a></p>
+</div>
+{% endblock %}

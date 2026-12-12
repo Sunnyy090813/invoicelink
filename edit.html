@@ -1,13 +1,15 @@
 {% extends "base.html" %}
 {% block title %}{{ inv.number }} · InvoiceLink{% endblock %}
-{% block nav %}<a href="/">All invoices</a> &nbsp; <a href="/logout">Log out</a>{% endblock %}
 {% block body %}
+{% set ro = user.role != "owner" %}
 <p class="small"><a href="/">← All invoices</a></p>
 <h1>{{ inv.number }} <span class="pill {{ 'overdue' if inv.overdue else inv.status }}">{{ 'overdue' if inv.overdue else inv.status }}</span></h1>
 <p class="muted small">Client link: <a href="{{ inv.public_url }}" target="_blank">{{ inv.public_url }}</a> · opened {{ inv.views }} time{{ '' if inv.views == 1 else 's' }}</p>
 {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
 {% if saved %}<div class="alert ok">Saved. Your client's link already shows the new version.</div>{% endif %}
+{% if ro %}<div class="alert ok">Read-only view. Only the account owner can edit invoices.</div>{% endif %}
 <form method="post" class="card">
+<fieldset {{ "disabled" if ro }} style="border:0;margin:0;padding:0;min-width:0">
   <div class="grid">
     <p><label>Client name</label><input name="client_name" value="{{ inv.client_name }}" required></p>
     <p><label>Client email</label><input name="client_email" type="email" value="{{ inv.client_email }}"></p>
@@ -39,13 +41,14 @@
     <p class="num" style="text-align:right"><span class="muted small">Total</span><br><b id="total" style="font-size:22px"></b></p>
   </div>
   <p><label>Notes for the client</label><textarea name="notes" rows="3">{{ inv.notes }}</textarea></p>
-  <button class="btn" type="submit">Save changes</button>
+</fieldset>
+  {% if not ro %}<button class="btn" type="submit">Save changes</button>{% endif %}
   <a class="btn ghost" href="{{ inv.public_url }}" target="_blank">See what the client sees</a>
 </form>
-<form method="post" action="/invoices/{{ inv.id }}/delete" style="margin-top:14px" onsubmit="return document.getElementById('del-ok').checked">
+{% if not ro %}<form method="post" action="/invoices/{{ inv.id }}/delete" style="margin-top:14px" onsubmit="return document.getElementById('del-ok').checked">
   <label style="display:inline;font-weight:400"><input type="checkbox" id="del-ok" style="width:auto"> I'm sure</label>
   <button class="btn ghost" type="submit" style="border-color:#a11;color:#a11;margin-left:8px">Delete invoice</button>
-</form>
+</form>{% endif %}
 <script>
 {
   const fmt = n => n.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});

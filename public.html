@@ -1,12 +1,13 @@
 {% extends "base.html" %}
-{% block title %}{{ inv.number }} from {{ BUSINESS_NAME }}{% endblock %}
+{% block title %}{{ inv.number }} from {{ biz.name }}{% endblock %}
 {% block nav %}<button class="btn ghost noprint" onclick="window.print()">Print / Save PDF</button>{% endblock %}
 {% block body %}
-{% if owner %}<div class="alert ok noprint">You're viewing your own invoice, so this visit isn't counted. <a href="/invoices/{{ inv.id }}">Edit it</a></div>{% endif %}
+{% if request.query_params.get("claimed") %}<div class="alert ok noprint">Thanks! {{ biz.name }} has been told you've paid and will confirm shortly.</div>{% endif %}
+{% if owner %}<div class="alert ok noprint">You're viewing your own account's invoice, so this visit isn't counted. <a href="/invoices/{{ inv.id }}">Open it</a></div>{% endif %}
 <div class="card" style="padding:28px">
   <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap">
     <div><h1>Invoice {{ inv.number }}</h1>
-      <p class="muted">From <b>{{ BUSINESS_NAME }}</b> · {{ BUSINESS_EMAIL }}</p></div>
+      <p class="muted">From <b>{{ biz.name }}</b>{% if biz.email %} · {{ biz.email }}{% endif %}</p></div>
     <div style="text-align:right">
       {% if inv.status == 'paid' %}<span class="pill paid" style="font-size:16px">PAID</span>
       {% elif inv.overdue %}<span class="pill overdue" style="font-size:16px">OVERDUE</span>
@@ -35,8 +36,16 @@
   {% if inv.status != 'paid' %}
   <div class="card noprint" style="margin-top:18px;background:var(--brand2);border:0">
     <h2>Pay {{ inv.currency }} {{ "{:,.2f}".format(inv.total) }}</h2>
-    <p class="small">Pay by UPI to <b>{{ UPI_ID }}</b> and use <b>{{ inv.number }}</b> as the note.</p>
+    {% if biz.upi %}<p class="small">Pay by UPI to <b>{{ biz.upi }}</b> and use <b>{{ inv.number }}</b> as the note.</p>
     <a class="btn" href="{{ upi_link }}">Pay with a UPI app</a>
+    {% else %}<p class="small">Please contact {{ biz.name }}{% if biz.email %} at {{ biz.email }}{% endif %} for payment details, quoting <b>{{ inv.number }}</b>.</p>{% endif %}
+    {% if inv.client_says_paid %}
+      <p class="small" style="margin-top:12px"><span class="pill warn">Payment marked as sent</span> {{ biz.name }} will confirm once it arrives.</p>
+    {% elif not owner %}
+      <form method="post" action="/i/{{ inv.token }}/paid" style="margin-top:12px">
+        <button class="btn ghost" type="submit">I've paid this invoice</button>
+      </form>
+    {% endif %}
   </div>
   {% else %}
   <p style="margin-top:16px"><span class="pill paid">Paid in full. Thank you!</span></p>

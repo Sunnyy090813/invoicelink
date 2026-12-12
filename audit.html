@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Audit log · InvoiceLink{% endblock %}
+{% block body %}
+<h1>Audit log</h1>
+<p class="muted">Every change in your account: by you, your team, Claude (through MCP), and when clients open invoices. Latest 200 entries.</p>
+<div class="card" style="overflow-x:auto">
+{% if entries %}
+<table>
+  <thead><tr><th>When (UTC)</th><th>Who</th><th>Action</th><th>Invoice</th><th class="hide-sm">Details</th></tr></thead>
+  <tbody>
+  {% for e in entries %}
+  <tr><td style="white-space:nowrap">{{ e.created_at.strftime('%d %b %Y, %H:%M') if e.created_at else '' }}</td>
+      <td>{{ e.actor }}</td><td><code>{{ e.action }}</code></td><td>{{ e.target }}</td><td class="hide-sm muted small">{{ e.details }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>Nothing here yet.</p>{% endif %}
+</div>
+{% endblock %}

@@ -5,9 +5,10 @@
   <h1>Log in</h1>
   {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
   <form method="post" action="/login">
-    <p><label for="u">Username</label><input id="u" name="username" autocomplete="username" required></p>
+    <p><label for="u">Email (or demo username)</label><input id="u" name="username" autocomplete="username" required></p>
     <p><label for="p">Password</label><input id="p" name="password" type="password" autocomplete="current-password" required></p>
     <button class="btn" type="submit" style="width:100%">Log in</button>
   </form>
+  <p class="small muted" style="margin-top:14px">New here? <a href="/signup">Create a free account</a></p>
 </div>
 {% endblock %}

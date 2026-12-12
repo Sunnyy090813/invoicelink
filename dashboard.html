@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block title %}Invoices · InvoiceLink{% endblock %}
-{% block nav %}<span class="muted hide-sm">{{ BUSINESS_NAME }}</span> &nbsp; <a href="/logout">Log out</a>{% endblock %}
 {% block body %}
-<h1>Invoices</h1>
-<p class="muted">Invoices Claude creates appear here. Click one to check and edit it.</p>
+<div id="root">
+{% if request.query_params.get('welcome') %}<div class="alert ok">Welcome to InvoiceLink! Copy your private Claude link below to start creating invoices.</div>{% endif %}
+<h1>Invoices <span class="muted" style="font-size:16px;font-weight:400">· {{ owner.business_name or owner.name }}</span></h1>
+{% if user.role == 'viewer' %}<p class="alert ok">You have <b>read-only</b> access to this account.</p>
+{% else %}<p class="muted">Invoices Claude creates appear here. Click one to check and edit it.</p>{% endif %}
 <div class="grid" style="margin:16px 0">
   <div class="card stat"><span class="muted small">Waiting to be paid</span><b>{{ "{:,.2f}".format(stats.unpaid) }}</b></div>
   <div class="card stat"><span class="muted small">Paid</span><b>{{ "{:,.2f}".format(stats.paid) }}</b></div>
@@ -32,8 +34,17 @@
 <p>No invoices yet. Ask Claude: <em>"Create an invoice for Acme for 3 days of design work at ₹8,000 a day with 18% GST."</em></p>
 {% endif %}
 </div>
+{% if user.role == 'owner' %}
 <div class="card" style="margin-top:16px">
-  <h2>Connect your Claude</h2>
-  <p class="small">In Claude: <b>Customize → Connectors → Add custom connector</b>, then paste <code>{{ mcp_url }}</code></p>
+  <h2>Your private Claude link</h2>
+  <p class="small muted">In Claude: <b>Customize → Connectors → Add custom connector</b>, paste this link, choose no sign-in. Keep it secret: anyone with it can create invoices in your account. You can reset it in <a href="/settings">Settings</a>.</p>
+  <div class="copyrow"><code id="mcp">{{ mcp_url }}</code><button class="btn ghost" type="button" id="copy">Copy</button></div>
 </div>
+<script>{const b=document.getElementById('copy');b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('mcp').textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',2000)})}</script>
+{% endif %}
+</div>
+<script src="/static/react.production.min.js"></script>
+<script src="/static/react-dom.production.min.js"></script>
+<script src="/static/htm.umd.js"></script>
+<script src="/static/dashboard.js"></script>
 {% endblock %}

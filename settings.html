@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Settings · InvoiceLink{% endblock %}
+{% block body %}
+<h1>Settings</h1>
+{% if saved == 'link' %}<div class="alert ok">New link created. Your old link no longer works, so update it in Claude.</div>
+{% elif saved %}<div class="alert ok">Saved.</div>{% endif %}
+<form method="post" action="/settings" class="card">
+  <h2>Business details (shown on your invoices)</h2>
+  <div class="grid">
+    <p><label>Business name</label><input name="business_name" value="{{ user.business_name }}"></p>
+    <p><label>Business email</label><input name="business_email" type="email" value="{{ user.business_email }}"></p>
+    <p><label>UPI ID (for the pay button)</label><input name="upi_id" value="{{ user.upi_id }}" placeholder="name@upi"></p>
+    <p><label>Default currency</label><input name="currency" value="{{ user.currency or 'INR' }}" maxlength="8"></p>
+  </div>
+  <button class="btn" type="submit">Save</button>
+</form>
+<div class="card" style="margin-top:16px">
+  <h2>Private Claude (MCP) link</h2>
+  <p class="small muted">This link is signed (JWT) and only works for your account. If it leaks, reset it: the old link stops working at once.</p>
+  <div class="copyrow"><code id="mcp">{{ mcp_url }}</code><button class="btn ghost" type="button" id="copy">Copy</button></div>
+  <form method="post" action="/settings/regenerate-link" style="margin-top:12px" onsubmit="return document.getElementById('regen-ok').checked">
+    <label style="display:inline;font-weight:400"><input type="checkbox" id="regen-ok" style="width:auto"> I understand the old link will stop working</label>
+    <button class="btn ghost" type="submit" style="margin-left:8px">Reset link</button>
+  </form>
+</div>
+<script>{const b=document.getElementById('copy');b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('mcp').textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',2000)})}</script>
+{% endblock %}

@@ -9,6 +9,17 @@ InvoiceLink keeps it live: the owner checks and edits it, the client gets one
 link to view and pay by UPI, and the owner sees when the client opened it and
 whether it's paid.
 
+**Accounts and security (v2):** anyone can sign up and gets their own workspace
+and a **private MCP link signed with a JWT** (resettable if it leaks). Owners can add
+**read-only viewers** (RBAC), and every action is recorded in an **audit log**:
+by the owner, by Claude through MCP, by team members, and when a client opens an invoice.
+
+**v3 additions:** a **React** dashboard (filters, search, live stats, and a
+"New invoice" form) backed by a **JSON REST API**; a client **"I've paid"** button
+that the owner confirms or rejects; one-click **payment reminders** for unpaid
+invoices; all recorded in the audit log. React is bundled with the app (no CDN, no
+build step).
+
 **No AI inside.** The app has no AI libraries, no AI API keys and makes no model
 calls. The customer's own Claude plan does all the AI work. The app only pays
 for hosting.
@@ -20,7 +31,9 @@ for hosting.
 | File | What it does |
 |---|---|
 | `app.py` | The whole backend: database table, the 5 MCP tools Claude can use, the web pages and login |
-| `templates/` | The pages: landing, login, invoice list, edit page, and the public client page |
+| `*.html` | The pages: landing, sign-up, login, invoices, edit, settings, team, audit log, and the public client page |
+| `dashboard.js` | The React dashboard component (uses the bundled `react*.js` and `htm.umd.js`) |
+| `Dockerfile` | Runs the app in a container as a non-root user |
 | `requirements.txt` | Python packages |
 | `render.yaml` | One-click deploy setup for Render (web app + Postgres database) |
 
@@ -40,7 +53,14 @@ pip install -r requirements.txt
 uvicorn app:app --reload
 ```
 
-Open http://localhost:8000 and log in with **demo / demo1234**.
+Open http://localhost:8000 and log in with **demo / demo1234**, or sign up.
+
+With Docker instead:
+
+```bash
+docker build -t invoicelink .
+docker run -p 8000:8000 invoicelink
+```
 
 ---
 
@@ -78,6 +98,11 @@ Open http://localhost:8000 and log in with **demo / demo1234**.
 5. Start a new chat and make sure InvoiceLink is turned on in the chat's tools menu.
 
 Free Claude accounts can add one custom connector, so anyone can test it.
+
+**Your own private link:** sign up on the app, and your dashboard shows a private
+link like `https://invoicelink-3vey.onrender.com/u/<token>/mcp`. Use that instead
+of `/mcp` so Claude works only inside your own account. The shared `/mcp` link
+always uses the demo account.
 
 ### Try these in Claude
 

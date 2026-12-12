@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Team · InvoiceLink{% endblock %}
+{% block body %}
+<h1>Team</h1>
+<p class="muted">Give your accountant or partner <b>read-only</b> access. Viewers can see invoices but can't edit, delete, change settings or see your Claude link.</p>
+{% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+{% if added %}<div class="alert ok">Viewer added. Share their email and temporary password with them.</div>{% endif %}
+<div class="card" style="overflow-x:auto">
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>{{ user.name or 'You' }}</td><td>{{ user.username }}</td><td><span class="pill sent">owner</span></td><td></td></tr>
+      {% for m in members %}
+      <tr><td>{{ m.name }}</td><td>{{ m.username }}</td><td><span class="pill">viewer</span></td>
+        <td class="num"><form method="post" action="/team/{{ m.id }}/remove"><button class="btn ghost" type="submit" style="min-height:34px;padding:4px 10px">Remove</button></form></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<form method="post" action="/team" class="card" style="margin-top:16px">
+  <h2>Add a viewer</h2>
+  <div class="grid">
+    <p><label>Name</label><input name="name" required></p>
+    <p><label>Email</label><input name="email" type="email" required></p>
+    <p><label>Temporary password (8+)</label><input name="password" type="text" minlength="8" required></p>
+  </div>
+  <button class="btn" type="submit">Add viewer</button>
+</form>
+{% endblock %}

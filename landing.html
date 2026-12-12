@@ -1,12 +1,11 @@
 {% extends "base.html" %}
-{% block nav %}<a class="btn ghost" href="/login">Log in</a>{% endblock %}
 {% block body %}
 <div class="card" style="padding:32px">
   <h1>Tell Claude what you did. Get paid.</h1>
   <p class="muted" style="max-width:640px">InvoiceLink turns a sentence like <em>"Invoice Acme for 3 days of design at ₹8,000 a day, plus 18% GST"</em>
   into a professional invoice with a live link for your client. Your own Claude does the writing. InvoiceLink keeps the invoice live, lets you edit it,
   shows when the client opened it, and tracks who has paid.</p>
-  <p><a class="btn" href="/login">Open my invoices</a></p>
+  <p><a class="btn" href="/signup">Create your free account</a> &nbsp; <a class="btn ghost" href="/login">Log in</a></p>
 </div>
 <div class="grid" style="margin-top:16px">
   <div class="card"><h2>1. Ask Claude</h2><p class="muted small">Describe the work in plain words. Claude writes the line items, tax and notes.</p></div>
@@ -14,8 +13,7 @@
   <div class="card"><h2>3. Share one link</h2><p class="muted small">Your client opens the link, sees the bill and pays by UPI. You see when they viewed it.</p></div>
 </div>
 <div class="card" style="margin-top:16px">
-  <h2>Connect your Claude</h2>
-  <p class="small">In Claude, open <b>Customize → Connectors</b>, choose <b>Add custom connector</b>, and paste this URL:</p>
-  <p><code>{{ mcp_url }}</code></p>
+  <h2>Your own private Claude link</h2>
+  <p class="small muted">Every account gets a private MCP link. Paste it into Claude (<b>Customize → Connectors → Add custom connector</b>) and Claude can create and update invoices in <em>your</em> account only. Invite your accountant as a read-only viewer, and see every change in the audit log.</p>
 </div>
 {% endblock %}
